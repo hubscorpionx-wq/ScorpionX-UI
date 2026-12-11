@@ -1,104 +1,257 @@
 --==============================================================================
--- SCORPION X HUB - ESEMPIO COMPLETO v2
+-- SCORPION X HUB - ESEMPIO COMPLETO (tutte le funzioni della libreria)
 --==============================================================================
 
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/hubscorpionx-wq/ScorpionX-UI/main/loader.lua"))()
 
 --==============================================================================
--- FINESTRA
+-- 1. FINESTRA
 --==============================================================================
 local Window = Library:CreateWindow({
     Title = "Scorpion X Hub",
     Subtitle = "v2.0",
-    ToggleKey = Enum.KeyCode.LeftControl, -- tasto per aprire/chiudere
-    Size = UDim2.fromOffset(640, 440),     -- si adatta da sola agli schermi piccoli
-    Theme = "Scorpion",                    -- Scorpion, Midnight, Crimson, Amethyst, Ocean, Sunset, Light
-    -- Icon = "96045739039093",            -- opzionale: asset id dell'icona
+    Icon = "96045739039093",              -- icona in topbar, intro e pulsante flottante
+    ToggleKey = Enum.KeyCode.LeftControl, -- tasto apri/chiudi
+    Size = UDim2.fromOffset(580, 370),     -- dimensione base (si adatta da sola allo schermo)
+    Theme = "Scorpion",                    -- Scorpion, Darker, Midnight, Crimson, Amethyst, Ocean, Sunset, Light
+    Intro = true,                          -- schermata di caricamento
+    IntroText = "Caricamento in corso...",
+    AutoScale = true,                      -- ridimensionamento automatico
+    Resizable = true,                      -- angolo in basso a destra per ridimensionare
+    FloatButton = true,                    -- pulsante flottante (comodo su mobile)
+    ShowProfile = true,                    -- avatar e nome in basso a sinistra
+    ConfigFolder = "ScorpionXHub",         -- cartella dove salvare le config
+})
+
+-- Tema personalizzato (comparirà anche nella scheda Impostazioni)
+Library:AddTheme("Scorpion Gold", {
+    Accent = Color3.fromRGB(255, 200, 40),
+    Accent2 = Color3.fromRGB(255, 120, 0),
+    AccentText = Color3.fromRGB(20, 14, 0),
 })
 
 --------------------------------------------------------------------------------
--- TAB 1: PRINCIPALE
+-- TAB 1: HOME (Paragraph, Label, Discord, Notifiche, Dialoghi)
 --------------------------------------------------------------------------------
-local Main = Window:CreateTab("Principale", "🏠")
+local Home = Window:CreateTab("Home", "🏠")
 
-Main:Section("Toggle")
+Home:Paragraph(
+    "Benvenuto in Scorpion X Hub",
+    "Trascina la barra in alto per spostare la finestra e l'angolo in basso a destra per ridimensionarla. Usa la barra di ricerca a sinistra per trovare qualsiasi opzione."
+)
 
-local toggleA = Main:Toggle({
-    Title = "Example Toggle A",
-    Description = "Un toggle con descrizione e flag (viene salvato nelle config)",
-    Default = false,
-    Flag = "ToggleA",
-    Callback = function(state)
-        Window:Notify("Toggle A", state and "Attivato." or "Disattivato.", 2, state and "Success" or "Warning")
-    end,
+Home:Discord({
+    Title = "Scorpion X Community",
+    Description = "Unisciti al server per aggiornamenti e supporto",
+    Invite = "discord.gg/tuoinvito",       -- <-- metti qui il tuo invito
+    Icon = "96045739039093",
 })
 
--- Sintassi breve (come nella v1)
-Main:Toggle("Example Toggle B", false, function(state)
-    print("[EXAMPLE] Toggle B:", state)
+Home:Section("Notifiche")
+
+Home:Button("Notifica Info", function()
+    Window:Notify("Info", "Questa è una notifica informativa.", 3, "Info")
 end)
 
-Main:Section("Azioni")
-
-Main:Button({
-    Title = "Mostra notifica",
-    Description = "Clicca per provare le notifiche",
-    Callback = function()
-        Window:Notify({
-            Title = "Ciao!",
-            Content = "Questa è una notifica di tipo Info. Cliccala per chiuderla.",
-            Duration = 4,
-            Type = "Info",
-        })
-    end,
-})
-
-Main:Button("Attiva Toggle A da codice", function()
-    toggleA:Set(not toggleA:Get())
+Home:Button("Notifica Successo", function()
+    Window:Notify({ Title = "Fatto!", Content = "Operazione completata.", Type = "Success", Duration = 3 })
 end)
 
-Main:Button({
-    Title = "Apri un dialogo",
+Home:Button("Notifica Avviso", function()
+    Window:Notify({ Title = "Attenzione", Content = "Questo è un avviso.", Type = "Warning", Duration = 3 })
+end)
+
+Home:Button("Notifica Errore", function()
+    Window:Notify({ Title = "Errore", Content = "Qualcosa è andato storto.", Type = "Error", Duration = 3 })
+end)
+
+Home:Section("Dialoghi")
+
+Home:Button({
+    Title = "Apri dialogo di conferma",
+    Description = "Finestra con più pulsanti e callback",
     Callback = function()
         Window:Dialog({
             Title = "Sei sicuro?",
-            Content = "Questo è un esempio di finestra di conferma.",
+            Content = "Questo è un esempio di dialogo con tre pulsanti.",
             Buttons = {
                 { Title = "Annulla" },
-                { Title = "Conferma", Callback = function()
-                    Window:Notify("Dialogo", "Hai confermato!", 3, "Success")
+                { Title = "Forse", Callback = function()
+                    Window:Notify("Dialogo", "Hai scelto: Forse", 2, "Warning")
+                end },
+                { Title = "Conferma", Primary = true, Callback = function()
+                    Window:Notify("Dialogo", "Hai confermato!", 2, "Success")
                 end },
             },
         })
     end,
 })
 
+Home:Separator()
+
+local statusLabel = Home:Label("Stato: in attesa...")
+
 --------------------------------------------------------------------------------
--- TAB 2: LISTE E LOOP
+-- TAB 2: PRINCIPALE (Toggle, Button, Keybind, Set/Get da codice)
+--------------------------------------------------------------------------------
+local Main = Window:CreateTab("Principale", "⚡")
+
+Main:Section("Toggle")
+
+local autoToggle -- dichiarato prima così la callback può usarlo
+autoToggle = Main:Toggle({
+    Title = "Auto Farm (esempio)",
+    Description = "Avvia un loop di esempio che stampa in console",
+    Default = false,
+    Flag = "AutoFarm",
+    Callback = function(state)
+        statusLabel:Set(state and "Stato: loop attivo" or "Stato: in attesa...")
+        if state then
+            task.spawn(function()
+                while autoToggle:Get() do
+                    print("[EXAMPLE] Loop in esecuzione...")
+                    task.wait(1)
+                end
+            end)
+        end
+    end,
+})
+
+Main:Toggle({
+    Title = "Toggle con descrizione",
+    Description = "Viene salvato nelle config grazie al Flag",
+    Default = true,
+    Flag = "ToggleB",
+    Callback = function(state)
+        print("[EXAMPLE] Toggle B:", state)
+    end,
+})
+
+-- Sintassi breve (compatibile con la v1)
+Main:Toggle("Toggle semplice", false, function(state)
+    print("[EXAMPLE] Toggle semplice:", state)
+end)
+
+Main:Section("Azioni")
+
+Main:Button({
+    Title = "Attiva/disattiva Auto Farm da codice",
+    Description = "Usa autoToggle:Set() e autoToggle:Get()",
+    Callback = function()
+        autoToggle:Set(not autoToggle:Get())
+    end,
+})
+
+Main:Button("Minimizza la finestra", function()
+    Window:Minimize()
+end)
+
+Main:Section("Tasti")
+
+Main:Keybind({
+    Title = "Tasto azione",
+    Description = "Premi il tasto per eseguire l'azione (Backspace = nessuno)",
+    Default = Enum.KeyCode.F,
+    Flag = "ActionKey",
+    Callback = function(key)
+        Window:Notify("Keybind", "Hai premuto " .. key.Name .. "!", 2)
+    end,
+    Changed = function(newKey)
+        print("[EXAMPLE] Nuovo tasto:", newKey and newKey.Name or "nessuno")
+    end,
+})
+
+Main:Keybind("Tasto rapido Auto Farm", Enum.KeyCode.G, function()
+    autoToggle:Toggle()
+end)
+
+--------------------------------------------------------------------------------
+-- TAB 3: VALORI (Slider, TextBox)
+--------------------------------------------------------------------------------
+local Values = Window:CreateTab("Valori", "🎚")
+
+Values:Section("Slider")
+
+Values:Slider({
+    Title = "Velocità",
+    Description = "Puoi anche scrivere il valore nel box a destra",
+    Min = 16,
+    Max = 200,
+    Default = 16,
+    Step = 1,
+    Flag = "Speed",
+    Callback = function(value)
+        print("[EXAMPLE] Velocità:", value)
+    end,
+})
+
+Values:Slider({
+    Title = "Percentuale",
+    Min = 0,
+    Max = 100,
+    Default = 50,
+    Step = 5,
+    Suffix = "%",
+    Flag = "Percent",
+    Callback = function(value)
+        print("[EXAMPLE] Percentuale:", value)
+    end,
+})
+
+Values:Slider({
+    Title = "Valore decimale",
+    Min = 0,
+    Max = 5,
+    Default = 1.5,
+    Step = 0.1,
+    Suffix = "s",
+    Flag = "Delay",
+    Callback = function(value)
+        print("[EXAMPLE] Decimale:", value)
+    end,
+})
+
+-- Sintassi breve: titolo, min, max, default, callback
+Values:Slider("Slider semplice", 0, 10, 5, function(value)
+    print("[EXAMPLE] Semplice:", value)
+end)
+
+Values:Section("Testo")
+
+Values:TextBox({
+    Title = "Nome giocatore",
+    Description = "Premi Invio per confermare",
+    Placeholder = "Scrivi un nome...",
+    Flag = "PlayerName",
+    Callback = function(text, enterPressed)
+        if enterPressed and text ~= "" then
+            Window:Notify("TextBox", "Hai scritto: " .. text, 2)
+        end
+    end,
+})
+
+Values:TextBox({
+    Title = "Quantità",
+    Placeholder = "Solo numeri",
+    Numeric = true,
+    Default = "1",
+    Flag = "Amount",
+    Callback = function(text)
+        print("[EXAMPLE] Quantità:", tonumber(text))
+    end,
+})
+
+--------------------------------------------------------------------------------
+-- TAB 4: LISTE (Dropdown singolo, multiplo, Refresh, Set, Clear)
 --------------------------------------------------------------------------------
 local Lists = Window:CreateTab("Liste", "📋")
 
-Lists:Section("Loop")
+Lists:Section("Selezione singola")
 
-local loopEnabled = false
-Lists:Toggle("Example Loop Toggle", false, function(state)
-    loopEnabled = state
-    if state then
-        task.spawn(function()
-            while loopEnabled do
-                print("[EXAMPLE LOOP] in esecuzione...")
-                task.wait(0.5)
-            end
-        end)
-    end
-end)
-
-Lists:Section("Dropdown")
-
--- Selezione singola
-Lists:Dropdown({
+local modeDropdown = Lists:Dropdown({
     Title = "Modalità",
-    Options = { "Facile", "Normale", "Difficile" },
+    Description = "Una sola scelta",
+    Options = { "Facile", "Normale", "Difficile", "Incubo" },
     Default = "Normale",
     Flag = "Mode",
     Callback = function(option)
@@ -106,107 +259,108 @@ Lists:Dropdown({
     end,
 })
 
--- Multi-selezione (con barra di ricerca automatica quando le opzioni sono tante)
-local dataset = { "Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta" }
-local multiDropdown = Lists:Dropdown({
-    Title = "Elementi",
-    Description = "Multi-selezione con ricerca",
-    Options = dataset,
+Lists:Button("Imposta modalità su Difficile", function()
+    modeDropdown:Set("Difficile")
+end)
+
+Lists:Section("Selezione multipla")
+
+local items = { "Spada", "Arco", "Scudo", "Pozione", "Elmo", "Stivali", "Anello", "Mantello" }
+
+local itemsDropdown = Lists:Dropdown({
+    Title = "Oggetti",
+    Description = "Multi-selezione con ricerca (appare con 6+ opzioni)",
+    Options = items,
     Multi = true,
+    Default = { "Spada", "Scudo" },
     Flag = "Items",
     Callback = function(list)
         local text = table.concat(list, ", ")
-        Window:Notify("Dropdown", text ~= "" and ("Selezionati: " .. text) or "Nessuna selezione", 2)
+        statusLabel:Set("Selezionati: " .. (text ~= "" and text or "nessuno"))
     end,
 })
 
-Lists:Button("Aggiungi elemento alla lista", function()
-    table.insert(dataset, "Nuovo_" .. math.random(100, 999))
-    multiDropdown:Refresh(dataset)
-    Window:Notify("Lista aggiornata", "Aggiunto un nuovo elemento.", 2, "Success")
+Lists:Button("Aggiungi oggetto casuale", function()
+    table.insert(items, "Oggetto_" .. math.random(100, 999))
+    itemsDropdown:Refresh(items)
+    Window:Notify("Lista aggiornata", "Aggiunto un nuovo oggetto.", 2, "Success")
+end)
+
+Lists:Button("Svuota selezione", function()
+    itemsDropdown:Clear()
+end)
+
+-- Sintassi breve: titolo, opzioni, callback, multi
+Lists:Dropdown("Dropdown semplice", { "A", "B", "C" }, function(option)
+    print("[EXAMPLE] Dropdown semplice:", option)
 end)
 
 --------------------------------------------------------------------------------
--- TAB 3: INPUT
+-- TAB 5: VISUALE (ColorPicker, cambio tema da codice)
 --------------------------------------------------------------------------------
-local Inputs = Window:CreateTab("Input", "🎛")
+local Visual = Window:CreateTab("Visuale", "🎨")
 
-Inputs:Section("Valori")
+Visual:Section("Colori")
 
-Inputs:Slider({
-    Title = "Example Slider",
-    Description = "Puoi anche scrivere il valore nel box",
-    Min = 0,
-    Max = 100,
-    Default = 50,
-    Step = 1,
-    Suffix = "%",
-    Flag = "Slider",
-    Callback = function(value)
-        print("[EXAMPLE] Slider:", value)
-    end,
-})
-
-Inputs:Slider({
-    Title = "Slider decimale",
-    Min = 0,
-    Max = 5,
-    Default = 1.5,
-    Step = 0.1,
-    Callback = function(value)
-        print("[EXAMPLE] Decimale:", value)
-    end,
-})
-
--- Sintassi breve (come nella v1): titolo, min, max, default, callback
-Inputs:Slider("Slider semplice", 16, 150, 16, function(value)
-    print("[EXAMPLE] Semplice:", value)
-end)
-
-Inputs:TextBox({
-    Title = "Quantità",
-    Placeholder = "Solo numeri...",
-    Numeric = true,
-    Flag = "Amount",
-    Callback = function(text)
-        print("[EXAMPLE] Quantità:", tonumber(text))
-    end,
-})
-
-Inputs:Section("Colori e tasti")
-
-Inputs:ColorPicker({
-    Title = "Colore",
+Visual:ColorPicker({
+    Title = "Colore ESP (esempio)",
+    Description = "Clicca per aprire il selettore",
     Default = Color3.fromRGB(150, 255, 0),
-    Flag = "Color",
+    Flag = "EspColor",
     Callback = function(color)
         print("[EXAMPLE] Colore:", color)
     end,
 })
 
-Inputs:Keybind({
-    Title = "Tasto azione",
-    Description = "Premi il tasto assegnato per eseguire l'azione",
-    Default = Enum.KeyCode.F,
-    Flag = "ActionKey",
+local secondColor = Visual:ColorPicker("Colore secondario", Color3.fromRGB(255, 60, 80), function(color)
+    print("[EXAMPLE] Colore secondario:", color)
+end)
+
+Visual:Button("Imposta colore secondario su blu", function()
+    secondColor:Set(Color3.fromRGB(60, 120, 255))
+end)
+
+Visual:Section("Temi rapidi")
+
+for _, themeName in ipairs({ "Scorpion", "Darker", "Midnight", "Scorpion Gold" }) do
+    Visual:Button("Tema: " .. themeName, function()
+        Library:SetTheme(themeName)
+    end)
+end
+
+--------------------------------------------------------------------------------
+-- TAB 6: IMPOSTAZIONI (tema, scala, ridimensionamento, tasto menu, config)
+--------------------------------------------------------------------------------
+local Settings = Window:CreateSettingsTab("Impostazioni")
+
+Settings:Section("Interfaccia")
+
+Settings:Button({
+    Title = "Nascondi interfaccia",
+    Description = "Riaprila con " .. Window.ToggleKey.Name .. " o con il pulsante flottante",
     Callback = function()
-        Window:Notify("Keybind", "Hai premuto il tasto azione!", 2)
+        Window:SetVisible(false)
     end,
 })
 
-Inputs:Section("Info")
-
-Inputs:Paragraph("Come funziona", "Trascina la barra in alto per spostare la finestra, l'angolo in basso a destra per ridimensionarla. Usa la ricerca a sinistra per trovare un elemento.")
-Inputs:Label("Scorpion X Hub UI Engine v2")
-
---------------------------------------------------------------------------------
--- TAB 4: IMPOSTAZIONI (tema, scala, tasto menu, config)
---------------------------------------------------------------------------------
-Window:CreateSettingsTab()
-
-Window:Notify({
-    Title = "Scorpion X Hub",
-    Content = "Caricato! Premi " .. Window.ToggleKey.Name .. " per aprire/chiudere.",
-    Type = "Success",
-    Duration = 5,
+Settings:Button({
+    Title = "Chiudi interfaccia",
+    Description = "Rimuove tutto e scollega gli eventi",
+    Callback = function()
+        Window:PromptClose()
+    end,
 })
+
+--------------------------------------------------------------------------------
+-- AVVIO
+--------------------------------------------------------------------------------
+Window:SelectTab("Home")
+
+task.delay(2.2, function()
+    Window:Notify({
+        Title = "Scorpion X Hub",
+        Content = "Caricato! Premi " .. Window.ToggleKey.Name .. " per aprire/chiudere.",
+        Type = "Success",
+        Duration = 5,
+    })
+end)
