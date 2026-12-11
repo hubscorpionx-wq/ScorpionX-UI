@@ -5,10 +5,11 @@ Libreria UI per Roblox in stile dark/neon: responsive, animata, con temi, ricerc
 ## Novità della v2
 
 - **Ridimensionamento automatico**: la finestra si adatta da sola allo schermo, anche su telefono, e puoi ingrandirla o rimpicciolirla dall'angolo in basso a destra
-- **7 temi** (Scorpion, Midnight, Crimson, Amethyst, Ocean, Sunset, Light) che si cambiano in tempo reale, più la possibilità di aggiungerne di tuoi
+- **Intro animata** con logo e barra di caricamento, sfondo sfumato, layout compatto
+- **8 temi** (Scorpion, Darker, Midnight, Crimson, Amethyst, Ocean, Sunset, Light) che si cambiano in tempo reale, più la possibilità di aggiungerne di tuoi
 - **Animazioni** su apertura e chiusura, tab, toggle, slider, dropdown e notifiche
 - **Ricerca** degli elementi dalla barra laterale
-- **Nuovi elementi**: ColorPicker, descrizioni sotto gli elementi, Dropdown con ricerca e multi-selezione, Slider con decimali, suffisso e valore modificabile
+- **Nuovi elementi**: Discord invite, ColorPicker, descrizioni sotto gli elementi, Dropdown con ricerca e multi-selezione, Slider con decimali, suffisso e valore modificabile
 - **Dialoghi di conferma** e notifiche colorate (Info, Success, Warning, Error)
 - **Config**: salva e carica tutti i valori con i `Flag`, se l'executor lo supporta
 - **Scheda impostazioni già pronta**: tema, scala, tasto menu, config
@@ -31,7 +32,9 @@ local Window = Library:CreateWindow({
     ToggleKey = Enum.KeyCode.LeftControl,  -- tasto apri/chiudi
     Size = UDim2.fromOffset(640, 440),     -- dimensione base (minimo 480x320)
     Theme = "Scorpion",                    -- tema iniziale
-    Icon = "96045739039093",               -- opzionale (asset id)
+    Icon = "96045739039093",               -- asset id (default: icona Scorpion X, false per toglierla)
+    Intro = true,                          -- schermata di caricamento
+    IntroText = "Caricamento...",
     AutoScale = true,                      -- adatta allo schermo (default true)
     FloatButton = true,                    -- pulsante flottante (default true)
     Resizable = true,                      -- angolo per ridimensionare (default true)
@@ -77,6 +80,8 @@ dd:Refresh({ "A", "B", "C" }); dd:Set("B"); dd:Get(); dd:Clear()
 Tab:Keybind({ Title = "Tasto", Default = Enum.KeyCode.E, Callback = function(key) end, Changed = function(newKey) end })
 
 Tab:ColorPicker({ Title = "Colore", Default = Color3.fromRGB(255, 0, 0), Callback = function(color) end })
+
+Tab:Discord({ Title = "Il mio server", Description = "Unisciti!", Invite = "discord.gg/xxxx", Icon = "96045739039093" })
 ```
 
 Gli elementi con `Flag` vengono salvati e caricati con il sistema di config.
