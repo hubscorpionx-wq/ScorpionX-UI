@@ -932,7 +932,7 @@ function Window:CreateTab(name, icon)
 	})
 	Utils.Corner(button, UDim.new(0, 8))
 
-	tab.Indicator = Create("Frame", {
+	tab.TabIndicator = Create("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.fromScale(0, 0.5),
 		Size = UDim2.fromOffset(3, 0),
@@ -940,14 +940,14 @@ function Window:CreateTab(name, icon)
 		Parent = button,
 		Theme = { BackgroundColor3 = "Accent" },
 	})
-	Utils.Corner(tab.Indicator, UDim.new(1, 0))
+	Utils.Corner(tab.TabIndicator, UDim.new(1, 0))
 
 	local textX = 14
 	local iconValue = config.Icon
 	if iconValue ~= nil and tostring(iconValue) ~= "" then
 		local assetId = tostring(iconValue):match("^rbxassetid://(%d+)$") or tostring(iconValue):match("^(%d+)$")
 		if assetId then
-			tab.Icon = Create("ImageLabel", {
+			tab.TabIcon = Create("ImageLabel", {
 				BackgroundTransparency = 1,
 				AnchorPoint = Vector2.new(0, 0.5),
 				Position = UDim2.new(0, 12, 0.5, 0),
@@ -956,7 +956,7 @@ function Window:CreateTab(name, icon)
 				Parent = button,
 			})
 		else
-			tab.Icon = Create("TextLabel", {
+			tab.TabIcon = Create("TextLabel", {
 				BackgroundTransparency = 1,
 				AnchorPoint = Vector2.new(0, 0.5),
 				Position = UDim2.new(0, 12, 0.5, 0),
@@ -970,7 +970,7 @@ function Window:CreateTab(name, icon)
 		textX = 38
 	end
 
-	tab.Label = Create("TextLabel", {
+	tab.TabLabel = Create("TextLabel", {
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(textX, 0),
 		Size = UDim2.new(1, -(textX + 8), 1, 0),
@@ -982,7 +982,7 @@ function Window:CreateTab(name, icon)
 		Parent = button,
 	})
 
-	tab.Button = button
+	tab.TabButton = button
 
 	button.MouseEnter:Connect(function()
 		if self.ActiveTab ~= tab then
@@ -1022,13 +1022,13 @@ function Window:UpdateTabVisuals(animate)
 			end
 		end
 
-		Apply(tab.Button, { BackgroundTransparency = active and 0 or 1 })
-		Apply(tab.Indicator, { Size = UDim2.fromOffset(3, active and 18 or 0) })
-		Apply(tab.Label, { TextColor3 = active and Theme.Colors.Text or Theme.Colors.TextDark })
+		Apply(tab.TabButton, { BackgroundTransparency = active and 0 or 1 })
+		Apply(tab.TabIndicator, { Size = UDim2.fromOffset(3, active and 18 or 0) })
+		Apply(tab.TabLabel, { TextColor3 = active and Theme.Colors.Text or Theme.Colors.TextDark })
 
-		if tab.Icon then
-			local prop = tab.Icon:IsA("ImageLabel") and "ImageColor3" or "TextColor3"
-			Apply(tab.Icon, { [prop] = active and Theme.Colors.Accent or Theme.Colors.TextDark })
+		if tab.TabIcon then
+			local prop = tab.TabIcon:IsA("ImageLabel") and "ImageColor3" or "TextColor3"
+			Apply(tab.TabIcon, { [prop] = active and Theme.Colors.Accent or Theme.Colors.TextDark })
 		end
 	end
 end
