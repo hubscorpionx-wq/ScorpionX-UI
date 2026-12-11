@@ -1,6 +1,43 @@
-# ScorpionX-UI v2
+# ScorpionX-UI v3
 
 Libreria UI per Roblox in stile dark/neon: responsive, animata, con temi, ricerca e salvataggio delle configurazioni. Funziona su PC e mobile.
+
+## Struttura
+
+```
+loader.lua                 -> carica tutto (in parallelo)
+src/
+  init.lua                 -> Library
+  Core/
+    Theme.lua              -> temi e cambio tema in tempo reale
+    Utils.lua              -> funzioni comuni (tween, drag, gradienti...)
+  Components/
+    Icon.lua               -> icona con bordo animato a tema
+    Notifications.lua      -> notifiche
+    Watermark.lua          -> barra FPS / ping / ora
+  Elements/
+    Base.lua               -> base comune degli elementi
+    Button.lua  Toggle.lua  Slider.lua  TextBox.lua  Dropdown.lua
+    Keybind.lua  ColorPicker.lua  Discord.lua
+    Section.lua  Label.lua  Paragraph.lua  Separator.lua
+  Window/
+    Window.lua             -> finestra principale
+    Tab.lua                -> schede
+    Intro.lua  Dialog.lua  Config.lua  Settings.lua
+examples/Example.lua       -> esempio con tutte le funzioni
+```
+
+Per aggiungere un nuovo elemento: crea `src/Elements/NomeElemento.lua` e aggiungi il nome alla lista in `loader.lua`. Sarà subito disponibile come `Tab:NomeElemento(...)`.
+
+## Novità della v3
+
+- Un file separato per ogni elemento e componente
+- Tutti i colori cambiano con il tema, compresi slider e icona (prima alcuni restavano verdi)
+- Icona, finestra e intro con **bordo luminoso animato** nei colori del tema
+- Titolo con sfumatura, bordo degli elementi che si illumina al passaggio del mouse
+- **Watermark** con FPS, ping e ora
+- Intro nuova: il titolo si scrive da solo e la barra mostra la percentuale
+- `IconTint = true` colora il logo con il tema (serve un logo bianco)
 
 ## Novità della v2
 
@@ -33,6 +70,9 @@ local Window = Library:CreateWindow({
     Size = UDim2.fromOffset(640, 440),     -- dimensione base (minimo 480x320)
     Theme = "Scorpion",                    -- tema iniziale
     Icon = "96045739039093",               -- asset id (default: icona Scorpion X, false per toglierla)
+    IconTint = false,                      -- true = logo colorato col tema (serve un logo bianco)
+    Watermark = true,                      -- barra FPS / ping / ora
+    AnimatedBorder = true,                 -- bordo luminoso animato
     Intro = true,                          -- schermata di caricamento
     IntroText = "Caricamento...",
     AutoScale = true,                      -- adatta allo schermo (default true)
