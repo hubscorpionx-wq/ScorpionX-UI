@@ -1,22 +1,19 @@
 --==============================================================================
--- ScorpioX UI Library v2 (init.lua)
--- Author: ScorpioX
+-- ScorpioX UI Library v3 (init.lua)
+-- Riceve i moduli caricati dal loader e restituisce la Library.
 --==============================================================================
 
-return function(Window, Elements, Notifications)
+return function(Modules)
 
-	local Modules = getgenv().ScorpioXModules
 	local Theme = Modules.Theme
-
-	-- Collega i moduli tra loro
-	Window.Elements = Elements
-	Window.Notifications = Notifications
+	local Window = Modules.Window
 
 	local Library = {}
 	Library.__index = Library
 
-	Library.Version = "2.0.0"
+	Library.Version = "3.0.0"
 	Library.Theme = Theme
+	Library.Elements = Modules.Elements
 
 	-- Crea la finestra principale
 	function Library:CreateWindow(config)
