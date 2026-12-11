@@ -14,10 +14,11 @@ local Theme = Modules.Theme
 local Utils = Modules.Utils
 local Create = Utils.Create
 
-local TOPBAR_HEIGHT = 50
-local SIDEBAR_WIDTH = 180
-local MIN_WIDTH = 480
-local MIN_HEIGHT = 320
+local TOPBAR_HEIGHT = 44
+local SIDEBAR_WIDTH = 165
+local MIN_WIDTH = 460
+local MIN_HEIGHT = 300
+local DEFAULT_ICON = "96045739039093" -- icona Scorpion X (Icon = false per toglierla)
 
 local Window = {}
 Window.__index = Window
@@ -117,7 +118,11 @@ function Window.new(config)
 		math.max(size.Y.Offset, MIN_HEIGHT)
 	)
 
-	local iconId = config.Icon and tostring(config.Icon):match("%d+")
+	local iconId = nil
+	if config.Icon ~= false then
+		iconId = tostring(config.Icon or DEFAULT_ICON):match("%d+")
+	end
+	self.IconId = iconId
 
 	local player = Players.LocalPlayer
 	local playerGui = player:WaitForChild("PlayerGui")
@@ -158,10 +163,12 @@ function Window.new(config)
 		Size = UDim2.fromOffset(self.BaseSize.X, self.BaseSize.Y),
 		ClipsDescendants = true,
 		BorderSizePixel = 0,
+		BackgroundColor3 = Color3.new(1, 1, 1),
 		Parent = gui,
-		Theme = { BackgroundColor3 = "Background" },
 	})
 	Utils.Corner(main, UDim.new(0, 12))
+	-- Sfondo sfumato (segue il tema)
+	Utils.ThemeGradient(main, { "Background", "Secondary", "Background" }, 35)
 	Utils.Stroke(main, "Stroke", 1)
 
 	self.Main = main
@@ -207,7 +214,7 @@ function Window.new(config)
 		Create("ImageLabel", {
 			Name = "Icon",
 			BackgroundTransparency = 1,
-			Size = UDim2.fromOffset(26, 26),
+			Size = UDim2.fromOffset(24, 24),
 			Image = "rbxassetid://" .. iconId,
 			LayoutOrder = 1,
 			Parent = titleArea,
@@ -248,24 +255,16 @@ function Window.new(config)
 	self.Title = self.TitleLabel -- compatibilità v1
 
 	if config.Subtitle and config.Subtitle ~= "" then
-		local pill = Create("Frame", {
-			Name = "Subtitle",
-			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromOffset(0, 20),
-			LayoutOrder = 3,
-			Parent = titleArea,
-			Theme = { BackgroundColor3 = "Field" },
-		})
-		Utils.Corner(pill, UDim.new(1, 0))
-		Utils.Padding(pill, 0, 9, 0, 9)
 		self.Subtitle = Create("TextLabel", {
+			Name = "Subtitle",
 			BackgroundTransparency = 1,
 			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromScale(0, 1),
+			Size = UDim2.new(0, 0, 1, 0),
 			Font = Theme.SemiBoldFont,
-			TextSize = 11,
+			TextSize = 12,
 			Text = tostring(config.Subtitle),
-			Parent = pill,
+			LayoutOrder = 3,
+			Parent = titleArea,
 			Theme = { TextColor3 = "TextDark" },
 		})
 	end
@@ -582,7 +581,7 @@ function Window.new(config)
 				Image = "rbxassetid://" .. iconId,
 				ScaleType = Enum.ScaleType.Fit,
 			})
-			Utils.Padding(float, 11)
+			Utils.Padding(float, 8)
 		else
 			float = Create("TextButton", {
 				Text = string.upper(titleText:sub(1, 2)),
@@ -594,11 +593,11 @@ function Window.new(config)
 
 		float.Name = "FloatButton"
 		float.AutoButtonColor = false
-		float.Size = UDim2.fromOffset(52, 52)
+		float.Size = UDim2.fromOffset(48, 48)
 		float.Position = UDim2.new(0, 20, 0.35, 0)
 		float.Parent = gui
-		Theme.Bind(float, { BackgroundColor3 = "Background" })
-		Utils.Corner(float, UDim.new(1, 0))
+		Theme.Bind(float, { BackgroundColor3 = "Secondary" })
+		Utils.Corner(float, UDim.new(0, 12))
 		Utils.Stroke(float, "Accent", 1.5)
 
 		local floatScale = Create("UIScale", { Parent = float })
@@ -647,13 +646,136 @@ function Window.new(config)
 
 	self:UpdateScale(true)
 
-	-- Animazione di apertura
-	self.UIScale.Scale = self.CurrentScale * 0.85
-	Utils.Tween(self.UIScale, { Scale = self.CurrentScale }, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
-
 	Modules.CurrentWindowInstance = self
 
+	-- Animazione di apertura (con intro opzionale)
+	local function Open()
+		if self.Destroyed then return end
+		main.Visible = self.Visible
+		if self.FloatButton then self.FloatButton.Visible = true end
+		self.UIScale.Scale = self.CurrentScale * 0.85
+		Utils.Tween(self.UIScale, { Scale = self.CurrentScale }, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+	end
+
+	if config.Intro ~= false then
+		main.Visible = false
+		if self.FloatButton then self.FloatButton.Visible = false end
+		task.spawn(function()
+			pcall(function()
+				self:PlayIntro(titleText, config.IntroText or config.Subtitle)
+			end)
+			Open()
+		end)
+	else
+		Open()
+	end
+
 	return self
+end
+
+----------------------------------------------------
+-- INTRO (schermata di caricamento)
+----------------------------------------------------
+function Window:PlayIntro(title, subtitle)
+	if not self.Gui then return end
+
+	local group = Create("CanvasGroup", {
+		Name = "Intro",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(280, 160),
+		GroupTransparency = 1,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		Parent = self.Gui,
+	})
+	Utils.Corner(group, UDim.new(0, 14))
+	Utils.ThemeGradient(group, { "Background", "Secondary" }, 90)
+	local scale = Create("UIScale", { Scale = self.CurrentScale * 0.9, Parent = group })
+
+	if self.IconId then
+		Create("ImageLabel", {
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 20),
+			Size = UDim2.fromOffset(56, 56),
+			Image = "rbxassetid://" .. self.IconId,
+			ScaleType = Enum.ScaleType.Fit,
+			Parent = group,
+		})
+	else
+		local badge = Create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 20),
+			Size = UDim2.fromOffset(56, 56),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			Parent = group,
+		})
+		Utils.Corner(badge, UDim.new(0, 14))
+		Utils.AccentGradient(badge, 45)
+		Create("TextLabel", {
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 1),
+			Font = Theme.BoldFont,
+			TextSize = 26,
+			Text = string.upper(tostring(title):sub(1, 1)),
+			Parent = badge,
+			Theme = { TextColor3 = "AccentText" },
+		})
+	end
+
+	Create("TextLabel", {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(0, 86),
+		Size = UDim2.new(1, 0, 0, 20),
+		Font = Theme.BoldFont,
+		TextSize = 17,
+		Text = string.upper(tostring(title)),
+		Parent = group,
+		Theme = { TextColor3 = "Text" },
+	})
+
+	Create("TextLabel", {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(0, 108),
+		Size = UDim2.new(1, 0, 0, 14),
+		Font = Theme.Font,
+		TextSize = 11,
+		Text = tostring(subtitle or "Caricamento..."),
+		Parent = group,
+		Theme = { TextColor3 = "TextDark" },
+	})
+
+	local bar = Create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 136),
+		Size = UDim2.new(1, -60, 0, 4),
+		BorderSizePixel = 0,
+		Parent = group,
+		Theme = { BackgroundColor3 = "Field" },
+	})
+	Utils.Corner(bar, UDim.new(1, 0))
+
+	local fill = Create("Frame", {
+		Size = UDim2.fromScale(0, 1),
+		BorderSizePixel = 0,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		Parent = bar,
+	})
+	Utils.Corner(fill, UDim.new(1, 0))
+	Utils.AccentGradient(fill)
+
+	Utils.Tween(group, { GroupTransparency = 0 }, TweenInfo.new(0.3))
+	Utils.Tween(scale, { Scale = self.CurrentScale }, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+	task.wait(0.35)
+
+	Utils.Tween(fill, { Size = UDim2.fromScale(1, 1) }, TweenInfo.new(1.1, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut))
+	task.wait(1.15)
+
+	Utils.Tween(group, { GroupTransparency = 1 }, TweenInfo.new(0.25))
+	Utils.Tween(scale, { Scale = self.CurrentScale * 1.05 }, TweenInfo.new(0.25))
+	task.wait(0.27)
+
+	group:Destroy()
 end
 
 ----------------------------------------------------

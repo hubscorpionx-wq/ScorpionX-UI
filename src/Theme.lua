@@ -23,51 +23,59 @@ local Shared = {
 }
 
 local Raw = {
+	-- Grigio scuro con sfumatura + verde neon (tema principale)
 	Scorpion = {
-		Background = rgb(13, 13, 15), Secondary = rgb(19, 19, 22), Element = rgb(22, 22, 26),
-		ElementHover = rgb(28, 28, 33), Field = rgb(30, 30, 36), Stroke = rgb(38, 38, 44),
+		Background = rgb(22, 22, 25), Secondary = rgb(32, 32, 36), Element = rgb(36, 36, 41),
+		ElementHover = rgb(44, 44, 50), Field = rgb(28, 28, 32), Stroke = rgb(55, 55, 62),
 		Accent = rgb(150, 255, 0), Accent2 = rgb(0, 230, 140), AccentText = rgb(12, 12, 12),
-		Text = rgb(240, 240, 244), TextDark = rgb(150, 150, 160), Placeholder = rgb(95, 95, 105),
+		Text = rgb(240, 240, 244), TextDark = rgb(160, 160, 170), Placeholder = rgb(105, 105, 115),
+	},
+	-- Grigio scuro + viola/blu
+	Darker = {
+		Background = rgb(24, 24, 27), Secondary = rgb(34, 34, 38), Element = rgb(38, 38, 43),
+		ElementHover = rgb(46, 46, 52), Field = rgb(30, 30, 34), Stroke = rgb(56, 56, 64),
+		Accent = rgb(130, 90, 255), Accent2 = rgb(70, 140, 255), AccentText = rgb(255, 255, 255),
+		Text = rgb(240, 240, 245), TextDark = rgb(160, 160, 172), Placeholder = rgb(105, 105, 118),
 	},
 	Midnight = {
-		Background = rgb(12, 14, 22), Secondary = rgb(17, 20, 31), Element = rgb(21, 25, 38),
-		ElementHover = rgb(27, 32, 48), Field = rgb(30, 35, 52), Stroke = rgb(38, 44, 64),
+		Background = rgb(14, 16, 26), Secondary = rgb(22, 26, 40), Element = rgb(26, 31, 47),
+		ElementHover = rgb(33, 39, 58), Field = rgb(20, 23, 36), Stroke = rgb(44, 51, 74),
 		Accent = rgb(90, 140, 255), Accent2 = rgb(150, 90, 255), AccentText = rgb(255, 255, 255),
-		Text = rgb(235, 238, 248), TextDark = rgb(140, 148, 175), Placeholder = rgb(90, 98, 125),
+		Text = rgb(235, 238, 248), TextDark = rgb(145, 152, 180), Placeholder = rgb(95, 102, 130),
 	},
 	Crimson = {
-		Background = rgb(15, 11, 12), Secondary = rgb(22, 15, 17), Element = rgb(27, 18, 20),
-		ElementHover = rgb(34, 23, 26), Field = rgb(38, 26, 29), Stroke = rgb(52, 34, 38),
+		Background = rgb(22, 15, 17), Secondary = rgb(32, 21, 24), Element = rgb(38, 25, 28),
+		ElementHover = rgb(47, 31, 35), Field = rgb(28, 19, 21), Stroke = rgb(62, 40, 45),
 		Accent = rgb(255, 60, 80), Accent2 = rgb(255, 140, 60), AccentText = rgb(255, 255, 255),
-		Text = rgb(245, 236, 238), TextDark = rgb(170, 140, 145), Placeholder = rgb(115, 90, 95),
+		Text = rgb(245, 236, 238), TextDark = rgb(175, 145, 150), Placeholder = rgb(120, 95, 100),
 	},
 	Amethyst = {
-		Background = rgb(14, 11, 20), Secondary = rgb(20, 16, 29), Element = rgb(25, 20, 36),
-		ElementHover = rgb(32, 26, 46), Field = rgb(36, 29, 52), Stroke = rgb(48, 38, 68),
+		Background = rgb(20, 15, 29), Secondary = rgb(29, 22, 41), Element = rgb(35, 27, 50),
+		ElementHover = rgb(43, 34, 61), Field = rgb(25, 19, 36), Stroke = rgb(58, 46, 82),
 		Accent = rgb(185, 110, 255), Accent2 = rgb(255, 100, 200), AccentText = rgb(255, 255, 255),
-		Text = rgb(242, 236, 250), TextDark = rgb(160, 145, 180), Placeholder = rgb(105, 92, 125),
+		Text = rgb(242, 236, 250), TextDark = rgb(165, 150, 185), Placeholder = rgb(110, 97, 130),
 	},
 	Ocean = {
-		Background = rgb(10, 15, 18), Secondary = rgb(14, 21, 26), Element = rgb(17, 26, 32),
-		ElementHover = rgb(22, 33, 41), Field = rgb(25, 37, 46), Stroke = rgb(33, 49, 60),
+		Background = rgb(13, 21, 26), Secondary = rgb(19, 30, 37), Element = rgb(23, 36, 45),
+		ElementHover = rgb(29, 45, 56), Field = rgb(17, 27, 33), Stroke = rgb(40, 60, 73),
 		Accent = rgb(0, 210, 230), Accent2 = rgb(0, 140, 255), AccentText = rgb(8, 12, 14),
-		Text = rgb(232, 244, 248), TextDark = rgb(135, 160, 170), Placeholder = rgb(85, 108, 118),
+		Text = rgb(232, 244, 248), TextDark = rgb(140, 165, 175), Placeholder = rgb(90, 112, 122),
 	},
 	Sunset = {
-		Background = rgb(16, 12, 10), Secondary = rgb(23, 17, 14), Element = rgb(28, 21, 17),
-		ElementHover = rgb(36, 27, 22), Field = rgb(40, 30, 24), Stroke = rgb(54, 40, 32),
+		Background = rgb(24, 17, 14), Secondary = rgb(34, 25, 20), Element = rgb(40, 30, 24),
+		ElementHover = rgb(50, 37, 30), Field = rgb(30, 22, 18), Stroke = rgb(66, 49, 39),
 		Accent = rgb(255, 150, 40), Accent2 = rgb(255, 80, 90), AccentText = rgb(14, 10, 8),
-		Text = rgb(248, 240, 234), TextDark = rgb(175, 155, 140), Placeholder = rgb(115, 100, 90),
+		Text = rgb(248, 240, 234), TextDark = rgb(180, 160, 145), Placeholder = rgb(120, 105, 95),
 	},
 	Light = {
-		Background = rgb(245, 246, 250), Secondary = rgb(236, 238, 244), Element = rgb(255, 255, 255),
-		ElementHover = rgb(240, 242, 248), Field = rgb(232, 235, 242), Stroke = rgb(218, 222, 232),
+		Background = rgb(238, 240, 245), Secondary = rgb(250, 251, 253), Element = rgb(255, 255, 255),
+		ElementHover = rgb(244, 246, 250), Field = rgb(232, 235, 242), Stroke = rgb(215, 219, 230),
 		Accent = rgb(70, 110, 255), Accent2 = rgb(140, 90, 255), AccentText = rgb(255, 255, 255),
 		Text = rgb(25, 28, 38), TextDark = rgb(105, 110, 125), Placeholder = rgb(150, 155, 170),
 	},
 }
 
-local ORDER = { "Scorpion", "Midnight", "Crimson", "Amethyst", "Ocean", "Sunset", "Light" }
+local ORDER = { "Scorpion", "Darker", "Midnight", "Crimson", "Amethyst", "Ocean", "Sunset", "Light" }
 
 Theme.Themes = {}
 
@@ -217,8 +225,8 @@ Theme.TitleSize = 15
 Theme.TextSize = 13
 Theme.SmallText = 11
 
-Theme.ButtonHeight = 40
-Theme.ToggleHeight = 42
+Theme.ButtonHeight = 36
+Theme.ToggleHeight = 38
 Theme.SliderHeight = 62
 Theme.TextBoxHeight = 42
 Theme.DropdownHeight = 42
@@ -226,7 +234,7 @@ Theme.KeybindHeight = 42
 Theme.ParagraphHeight = 60
 Theme.ElementPadding = 8
 
-Theme.WindowSize = UDim2.fromOffset(620, 430)
+Theme.WindowSize = UDim2.fromOffset(580, 370)
 
 Theme.AnimationSpeed = TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 Theme.FastTween = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)

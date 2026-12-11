@@ -179,6 +179,36 @@ function Utils.AccentGradient(instance, rotation)
 	return gradient
 end
 
+-- Gradiente con più colori del tema: Utils.ThemeGradient(frame, { "Background", "Secondary" }, 45)
+-- (l'oggetto deve avere BackgroundColor3 bianco)
+function Utils.ThemeGradient(instance, keys, rotation)
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = rotation or 0
+
+	local function Apply()
+		local Theme = GetTheme()
+		if not Theme then return end
+		local points = {}
+		for index, key in ipairs(keys) do
+			local position = #keys == 1 and 0 or (index - 1) / (#keys - 1)
+			table.insert(points, ColorSequenceKeypoint.new(position, Theme.Colors[key] or Color3.new(1, 1, 1)))
+		end
+		if #points == 1 then
+			table.insert(points, ColorSequenceKeypoint.new(1, points[1].Value))
+		end
+		gradient.Color = ColorSequence.new(points)
+	end
+
+	Apply()
+	local Theme = GetTheme()
+	if Theme and Theme.OnChange then
+		Theme.OnChange(Apply)
+	end
+
+	gradient.Parent = instance
+	return gradient
+end
+
 ----------------------------------------------------
 -- DRAG (PC + MOBILE)
 -- Restituisce uno stato { Dragging, Moved } utile per distinguere click e trascinamento

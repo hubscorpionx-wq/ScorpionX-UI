@@ -7,6 +7,7 @@
 --==============================================================================
 
 local UserInputService = game:GetService("UserInputService")
+local TextService = game:GetService("TextService")
 
 local Modules = getgenv().ScorpioXModules
 local Theme = Modules.Theme
@@ -109,7 +110,7 @@ end
 --   Header (altezza minima) -> titolo + descrizione a sinistra, controllo a destra
 --   Body (opzionale)        -> slider, lista dropdown, color picker...
 local function Base(tab, config, minHeight, rightWidth)
-	minHeight = minHeight or 42
+	minHeight = minHeight or 38
 	rightWidth = rightWidth or 0
 
 	local frame = Create("Frame", {
@@ -141,7 +142,7 @@ local function Base(tab, config, minHeight, rightWidth)
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Parent = header,
 	})
-	Utils.Padding(holder, 9, 0, 9, 0)
+	Utils.Padding(holder, 8, 0, 8, 0)
 	Utils.List(holder, 2, nil, nil, Enum.VerticalAlignment.Center)
 
 	local title = Text({
@@ -160,7 +161,7 @@ local function Base(tab, config, minHeight, rightWidth)
 			Name = "Description",
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
-			TextSize = 12,
+			TextSize = 11,
 			TextWrapped = true,
 			Text = tostring(config.Description),
 			LayoutOrder = 2,
@@ -186,40 +187,47 @@ function Elements.Section(tab, ...)
 	local frame = Create("Frame", {
 		Name = "Section",
 		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, 28),
+		Size = UDim2.new(1, 0, 0, 26),
 		Parent = PageOf(tab),
 	})
 
-	Create("Frame", {
-		Name = "Line",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 0, 0, 17),
-		Size = UDim2.new(1, 0, 0, 1),
-		BorderSizePixel = 0,
-		Parent = frame,
-		Theme = { BackgroundColor3 = "Stroke" },
-	})
-
-	-- Il testo ha lo sfondo uguale alla finestra e "copre" la linea
 	local label = Text({
 		Name = "Title",
-		BackgroundTransparency = 0,
-		Position = UDim2.fromOffset(0, 9),
-		Size = UDim2.fromOffset(0, 16),
-		AutomaticSize = Enum.AutomaticSize.X,
+		Position = UDim2.fromOffset(2, 8),
+		Size = UDim2.new(1, -2, 0, 16),
 		Font = Theme.BoldFont,
 		TextSize = 11,
-		Text = string.upper(tostring(config.Title or "")),
+		Text = "",
 		Parent = frame,
-		Theme = { TextColor3 = "Accent", BackgroundColor3 = "Background" },
+		Theme = { TextColor3 = "Accent" },
 	})
-	label.BackgroundTransparency = 0
-	Utils.Padding(label, 0, 10, 0, 0)
+
+	local line = Create("Frame", {
+		Name = "Line",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0, 16),
+		Size = UDim2.new(1, 0, 0, 1),
+		BorderSizePixel = 0,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		Parent = frame,
+	})
+	-- La linea parte dal colore Stroke e sfuma verso destra
+	local gradient = Utils.ThemeGradient(line, { "Stroke" })
+	gradient.Transparency = NumberSequence.new(0, 1)
 
 	local object = { Type = "Section" }
 
+	local function SetText(text)
+		label.Text = string.upper(tostring(text or ""))
+		local width = TextService:GetTextSize(label.Text, label.TextSize, label.Font, Vector2.new(1000, 20)).X
+		line.Position = UDim2.new(0, width + 12, 0, 16)
+		line.Size = UDim2.new(1, -(width + 12), 0, 1)
+	end
+
+	SetText(config.Title)
+
 	function object:Set(text)
-		label.Text = string.upper(tostring(text))
+		SetText(text)
 	end
 
 	return Finish(tab, object, frame, nil)
@@ -342,7 +350,7 @@ Elements.Divider = Elements.Separator
 ----------------------------------------------------
 function Elements.Button(tab, ...)
 	local config = Parse({ ... }, { "Title", "Callback", "Description" })
-	local HEIGHT = 40
+	local HEIGHT = 36
 
 	local frame, header, title = Base(tab, config, HEIGHT, 24)
 	local click = ClickArea(header)
@@ -393,7 +401,7 @@ end
 ----------------------------------------------------
 function Elements.Toggle(tab, ...)
 	local config = Parse({ ... }, { "Title", "Default", "Callback", "Description" })
-	local HEIGHT = 42
+	local HEIGHT = 38
 
 	local frame, header = Base(tab, config, HEIGHT, 46)
 	local click = ClickArea(header)
@@ -469,7 +477,7 @@ end
 ----------------------------------------------------
 function Elements.Slider(tab, ...)
 	local config = Parse({ ... }, { "Title", "Min", "Max", "Default", "Callback", "Description" })
-	local HEIGHT = 40
+	local HEIGHT = 36
 
 	local min = tonumber(config.Min) or 0
 	local max = tonumber(config.Max) or 100
@@ -652,7 +660,7 @@ end
 ----------------------------------------------------
 function Elements.TextBox(tab, ...)
 	local config = Parse({ ... }, { "Title", "Placeholder", "Callback", "Description" })
-	local HEIGHT = 42
+	local HEIGHT = 38
 
 	local frame, header = Base(tab, config, HEIGHT, 160)
 	Hoverable(frame)
@@ -742,7 +750,7 @@ function Elements.Dropdown(tab, ...)
 		end
 	end
 
-	local HEIGHT = 42
+	local HEIGHT = 38
 	local OPTION_HEIGHT = 28
 	local MAX_VISIBLE = 6
 	local multi = config.Multi == true
@@ -1109,7 +1117,7 @@ end
 ----------------------------------------------------
 function Elements.Keybind(tab, ...)
 	local config = Parse({ ... }, { "Title", "Default", "Callback", "Changed", "Description" })
-	local HEIGHT = 42
+	local HEIGHT = 38
 
 	local function ToKey(value)
 		if typeof(value) == "EnumItem" then return value end
@@ -1207,7 +1215,7 @@ end
 ----------------------------------------------------
 function Elements.ColorPicker(tab, ...)
 	local config = Parse({ ... }, { "Title", "Default", "Callback", "Description" })
-	local HEIGHT = 42
+	local HEIGHT = 38
 	local PANEL_HEIGHT = 154
 
 	local color = typeof(config.Default) == "Color3" and config.Default or Color3.fromRGB(255, 255, 255)
@@ -1425,5 +1433,134 @@ function Elements.ColorPicker(tab, ...)
 end
 
 Elements.Colorpicker = Elements.ColorPicker
+
+----------------------------------------------------
+-- DISCORD INVITE (nuovo)
+-- Tab:Discord({ Title = "Scorpion X", Description = "Unisciti al server!", Invite = "discord.gg/xxxx", Icon = "assetid" })
+----------------------------------------------------
+function Elements.Discord(tab, ...)
+	local config = Parse({ ... }, { "Title", "Invite", "Description", "Icon" })
+
+	local invite = tostring(config.Invite or "")
+	local link = invite
+	if not link:find("discord") then
+		link = "https://discord.gg/" .. link
+	elseif not link:find("^https?://") then
+		link = "https://" .. link
+	end
+
+	local frame = Create("Frame", {
+		Name = "Discord",
+		Size = UDim2.new(1, 0, 0, 66),
+		BorderSizePixel = 0,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		Parent = PageOf(tab),
+	})
+	Utils.Corner(frame, UDim.new(0, 8))
+	Utils.Stroke(frame, "Stroke", 1)
+	Utils.ThemeGradient(frame, { "ElementHover", "Element" }, 0)
+
+	-- Barra laterale colore Discord
+	local stripe = Create("Frame", {
+		Size = UDim2.new(0, 3, 1, -20),
+		Position = UDim2.fromOffset(0, 10),
+		BorderSizePixel = 0,
+		BackgroundColor3 = Color3.fromRGB(88, 101, 242),
+		Parent = frame,
+	})
+	Utils.Corner(stripe, UDim.new(1, 0))
+
+	local iconId = config.Icon and tostring(config.Icon):match("%d+")
+	local icon
+	if iconId then
+		icon = Create("ImageLabel", {
+			Image = "rbxassetid://" .. iconId,
+			ScaleType = Enum.ScaleType.Fit,
+		})
+	else
+		icon = Create("TextLabel", {
+			Font = Theme.BoldFont,
+			TextSize = 20,
+			Text = "💬",
+			TextColor3 = Color3.new(1, 1, 1),
+		})
+	end
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Position = UDim2.new(0, 14, 0.5, 0)
+	icon.Size = UDim2.fromOffset(42, 42)
+	icon.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+	icon.Parent = frame
+	Utils.Corner(icon, UDim.new(0, 10))
+
+	Text({
+		Position = UDim2.fromOffset(66, 13),
+		Size = UDim2.new(1, -170, 0, 18),
+		Font = Theme.BoldFont,
+		TextSize = 14,
+		Text = tostring(config.Title or "Discord"),
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = frame,
+	})
+
+	Text({
+		Position = UDim2.fromOffset(66, 33),
+		Size = UDim2.new(1, -170, 0, 16),
+		TextSize = 11,
+		Text = tostring(config.Description or invite),
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = frame,
+		Theme = { TextColor3 = "TextDark" },
+	})
+
+	local join = Create("TextButton", {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -12, 0.5, 0),
+		Size = UDim2.fromOffset(88, 30),
+		AutoButtonColor = false,
+		BackgroundColor3 = Color3.fromRGB(88, 101, 242),
+		Font = Theme.BoldFont,
+		TextSize = 12,
+		TextColor3 = Color3.new(1, 1, 1),
+		Text = "Unisciti",
+		Parent = frame,
+	})
+	Utils.Corner(join, UDim.new(0, 8))
+	Utils.Ripple(join)
+
+	join.MouseEnter:Connect(function()
+		Utils.Tween(join, { BackgroundColor3 = Color3.fromRGB(110, 122, 255) }, FAST)
+	end)
+	join.MouseLeave:Connect(function()
+		Utils.Tween(join, { BackgroundColor3 = Color3.fromRGB(88, 101, 242) }, FAST)
+	end)
+
+	local busy = false
+	join.Activated:Connect(function()
+		if busy then return end
+		busy = true
+
+		local copied = false
+		if setclipboard then
+			copied = pcall(setclipboard, link)
+		end
+
+		join.Text = copied and "Copiato!" or "Link: vedi F9"
+		if not copied then
+			print("[ScorpioX] Discord: " .. link)
+		end
+
+		local window = type(tab) == "table" and rawget(tab, "Window")
+		if window and copied then
+			window:Notify({ Title = "Discord", Content = "Link copiato negli appunti!", Type = "Success", Duration = 3 })
+		end
+
+		task.delay(2, function()
+			join.Text = "Unisciti"
+			busy = false
+		end)
+	end)
+
+	return Finish(tab, { Type = "Discord", Link = link }, frame, config.Title)
+end
 
 return Elements
