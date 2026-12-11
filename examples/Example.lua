@@ -10,7 +10,8 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/hubsc
 local Window = Library:CreateWindow({
     Title = "Scorpion X Hub",
     Subtitle = "v2.0",
-    Icon = "96045739039093",              -- icona in topbar, intro e pulsante flottante
+    Icon = "96045739039093",              -- icona in topbar, intro, watermark e pulsante flottante
+    IconTint = false,                      -- true = colora il logo con il tema (serve un logo BIANCO)
     ToggleKey = Enum.KeyCode.LeftControl, -- tasto apri/chiudi
     Size = UDim2.fromOffset(580, 370),     -- dimensione base (si adatta da sola allo schermo)
     Theme = "Scorpion",                    -- Scorpion, Darker, Midnight, Crimson, Amethyst, Ocean, Sunset, Light
@@ -20,6 +21,8 @@ local Window = Library:CreateWindow({
     Resizable = true,                      -- angolo in basso a destra per ridimensionare
     FloatButton = true,                    -- pulsante flottante (comodo su mobile)
     ShowProfile = true,                    -- avatar e nome in basso a sinistra
+    Watermark = true,                      -- barra con FPS, ping e ora
+    AnimatedBorder = true,                 -- bordo luminoso animato con i colori del tema
     ConfigFolder = "ScorpionXHub",         -- cartella dove salvare le config
 })
 
@@ -320,9 +323,20 @@ Visual:Button("Imposta colore secondario su blu", function()
     secondColor:Set(Color3.fromRGB(60, 120, 255))
 end)
 
+Visual:Section("Interfaccia")
+
+Visual:Toggle({
+    Title = "Mostra barra info",
+    Description = "FPS, ping e ora in alto a sinistra",
+    Default = true,
+    Callback = function(state)
+        Window:SetWatermark(state)
+    end,
+})
+
 Visual:Section("Temi rapidi")
 
-for _, themeName in ipairs({ "Scorpion", "Darker", "Midnight", "Scorpion Gold" }) do
+for _, themeName in ipairs({ "Scorpion", "Darker", "Midnight", "Crimson", "Ocean", "Scorpion Gold" }) do
     Visual:Button("Tema: " .. themeName, function()
         Library:SetTheme(themeName)
     end)
