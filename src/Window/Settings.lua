@@ -14,7 +14,7 @@ return function(Window)
 -- SCHEDA IMPOSTAZIONI PRONTA
 ----------------------------------------------------
 function Window:CreateSettingsTab(name)
-	local tab = self:CreateTab({ Title = name or "Impostazioni", Icon = "⚙" })
+	local tab = self:CreateTab({ Title = name or "Impostazioni", Icon = "settings" })
 
 	tab:Section("Aspetto")
 

@@ -44,6 +44,7 @@ return function(Window)
 		local icon = Icon.Create({
 			Size = 64,
 			Image = self.IconId,
+			UseLogo = self.UseLogo,
 			Text = title:sub(1, 2),
 			Tint = self.IconTint,
 			SpinSpeed = 200,

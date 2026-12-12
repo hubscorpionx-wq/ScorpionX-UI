@@ -18,7 +18,6 @@ local TOPBAR_HEIGHT = 44
 local SIDEBAR_WIDTH = 165
 local MIN_WIDTH = 460
 local MIN_HEIGHT = 300
-local DEFAULT_ICON = "96045739039093" -- icona Scorpion X (Icon = false per toglierla)
 
 local Tab = Modules.Tab
 local Icon = Modules.Icon
@@ -78,11 +77,12 @@ function Window.new(config)
 		math.max(size.Y.Offset, MIN_HEIGHT)
 	)
 
-	local iconId = nil
-	if config.Icon ~= false then
-		iconId = tostring(config.Icon or DEFAULT_ICON):match("%d+")
-	end
+	-- Icon = nil   -> logo Scorpion X che cambia colore con il tema
+	-- Icon = "id"  -> immagine personalizzata (IconTint = true per colorarla)
+	-- Icon = false -> monogramma con le iniziali del titolo
+	local iconId = config.Icon and tostring(config.Icon):match("%d+") or nil
 	self.IconId = iconId
+	self.UseLogo = config.Icon ~= false
 	self.IconTint = config.IconTint == true
 
 	local player = Players.LocalPlayer
@@ -182,6 +182,7 @@ function Window.new(config)
 	self.IconFrame = Icon.Create({
 		Size = 28,
 		Image = iconId,
+		UseLogo = self.UseLogo,
 		Text = titleText:sub(1, 2),
 		Tint = self.IconTint,
 		LayoutOrder = 1,
@@ -312,16 +313,15 @@ function Window.new(config)
 	Utils.Corner(searchFrame, UDim.new(0, 8))
 	local searchStroke = Utils.Stroke(searchFrame, "Stroke", 1)
 
-	Create("TextLabel", {
+	local searchIcon = Create("ImageLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(8, 0),
-		Size = UDim2.new(0, 18, 1, 0),
-		Font = Theme.Font,
-		TextSize = 12,
-		Text = "🔍",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 10, 0.5, 0),
+		Size = UDim2.fromOffset(14, 14),
 		Parent = searchFrame,
-		Theme = { TextColor3 = "TextDark" },
+		Theme = { ImageColor3 = "TextDark" },
 	})
+	Modules.Icons.Apply(searchIcon, "search")
 
 	local searchBox = Create("TextBox", {
 		BackgroundTransparency = 1,
@@ -530,6 +530,7 @@ function Window.new(config)
 			Button = true,
 			Size = 50,
 			Image = iconId,
+			UseLogo = self.UseLogo,
 			Text = titleText:sub(1, 2),
 			Tint = self.IconTint,
 			SpinSpeed = 150,
@@ -564,6 +565,7 @@ function Window.new(config)
 		self.Watermark = Modules.Watermark.Create(gui, {
 			Title = titleText,
 			Image = iconId,
+			UseLogo = self.UseLogo,
 			Tint = self.IconTint,
 			Text = titleText:sub(1, 2),
 		})
@@ -796,7 +798,17 @@ function Window:CreateTab(name, icon)
 	local iconValue = config.Icon
 	if iconValue ~= nil and tostring(iconValue) ~= "" then
 		local assetId = tostring(iconValue):match("^rbxassetid://(%d+)$") or tostring(iconValue):match("^(%d+)$")
-		if assetId then
+		if Modules.Icons and Modules.Icons.Get(iconValue) then
+			-- Icona della libreria (es. "home", "swords", "settings")
+			tab.TabIcon = Create("ImageLabel", {
+				BackgroundTransparency = 1,
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 12, 0.5, 0),
+				Size = UDim2.fromOffset(18, 18),
+				Parent = button,
+			})
+			Modules.Icons.Apply(tab.TabIcon, iconValue)
+		elseif assetId then
 			tab.TabIcon = Create("ImageLabel", {
 				BackgroundTransparency = 1,
 				AnchorPoint = Vector2.new(0, 0.5),
