@@ -35,6 +35,7 @@ function Watermark.Create(parent, options)
 	Icon.Create({
 		Size = 20,
 		Image = options.Image,
+		UseLogo = options.UseLogo,
 		Text = options.Text or "SX",
 		Tint = options.Tint,
 		Glow = false,
