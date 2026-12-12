@@ -10,8 +10,8 @@ local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/hubsc
 local Window = Library:CreateWindow({
     Title = "Scorpion X Hub",
     Subtitle = "v2.0",
-    Icon = "96045739039093",              -- icona in topbar, intro, watermark e pulsante flottante
-    IconTint = false,                      -- true = colora il logo con il tema (serve un logo BIANCO)
+    -- Icon: lascialo vuoto per il logo Scorpion X che cambia colore con il tema.
+    -- Icon = "id" per un'immagine tua (IconTint = true per colorarla), Icon = false per le iniziali.
     ToggleKey = Enum.KeyCode.LeftControl, -- tasto apri/chiudi
     Size = UDim2.fromOffset(580, 370),     -- dimensione base (si adatta da sola allo schermo)
     Theme = "Scorpion",                    -- Scorpion, Darker, Midnight, Crimson, Amethyst, Ocean, Sunset, Light
@@ -36,7 +36,7 @@ Library:AddTheme("Scorpion Gold", {
 --------------------------------------------------------------------------------
 -- TAB 1: HOME (Paragraph, Label, Discord, Notifiche, Dialoghi)
 --------------------------------------------------------------------------------
-local Home = Window:CreateTab("Home", "🏠")
+local Home = Window:CreateTab("Home", "home")
 
 Home:Paragraph(
     "Benvenuto in Scorpion X Hub",
@@ -47,7 +47,6 @@ Home:Discord({
     Title = "Scorpion X Community",
     Description = "Unisciti al server per aggiornamenti e supporto",
     Invite = "discord.gg/tuoinvito",       -- <-- metti qui il tuo invito
-    Icon = "96045739039093",
 })
 
 Home:Section("Notifiche")
@@ -97,7 +96,7 @@ local statusLabel = Home:Label("Stato: in attesa...")
 --------------------------------------------------------------------------------
 -- TAB 2: PRINCIPALE (Toggle, Button, Keybind, Set/Get da codice)
 --------------------------------------------------------------------------------
-local Main = Window:CreateTab("Principale", "⚡")
+local Main = Window:CreateTab("Principale", "zap")
 
 Main:Section("Toggle")
 
@@ -171,7 +170,7 @@ end)
 --------------------------------------------------------------------------------
 -- TAB 3: VALORI (Slider, TextBox)
 --------------------------------------------------------------------------------
-local Values = Window:CreateTab("Valori", "🎚")
+local Values = Window:CreateTab("Valori", "sliders")
 
 Values:Section("Slider")
 
@@ -247,7 +246,7 @@ Values:TextBox({
 --------------------------------------------------------------------------------
 -- TAB 4: LISTE (Dropdown singolo, multiplo, Refresh, Set, Clear)
 --------------------------------------------------------------------------------
-local Lists = Window:CreateTab("Liste", "📋")
+local Lists = Window:CreateTab("Liste", "list")
 
 Lists:Section("Selezione singola")
 
@@ -301,7 +300,7 @@ end)
 --------------------------------------------------------------------------------
 -- TAB 5: VISUALE (ColorPicker, cambio tema da codice)
 --------------------------------------------------------------------------------
-local Visual = Window:CreateTab("Visuale", "🎨")
+local Visual = Window:CreateTab("Visuale", "palette")
 
 Visual:Section("Colori")
 
