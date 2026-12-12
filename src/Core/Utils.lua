@@ -231,6 +231,77 @@ function Utils.GlowStroke(instance, thickness, speed, transparency)
 end
 
 ----------------------------------------------------
+-- GLIFI DISEGNATI CON LINEE (al posto dei simboli unicode, che
+-- molti font di Roblox non hanno e mostrano come un rettangolo)
+-- kind: "chevron-down", "chevron-right", "check", "x", "minus", "plus", "grip", "dot"
+----------------------------------------------------
+local GLYPHS = {
+	-- { centroX, centroY, lunghezza, rotazione } in frazioni della dimensione
+	["chevron-down"] = { { 0.35, 0.5, 0.43, 45 }, { 0.65, 0.5, 0.43, -45 } },
+	["chevron-right"] = { { 0.5, 0.35, 0.43, 45 }, { 0.5, 0.65, 0.43, -45 } },
+	["check"] = { { 0.31, 0.61, 0.32, 45 }, { 0.61, 0.51, 0.57, -48 } },
+	["x"] = { { 0.5, 0.5, 0.72, 45 }, { 0.5, 0.5, 0.72, -45 } },
+	["minus"] = { { 0.5, 0.5, 0.62, 0 } },
+	["plus"] = { { 0.5, 0.5, 0.62, 0 }, { 0.5, 0.5, 0.62, 90 } },
+	["grip"] = { { 0.72, 0.72, 0.5, -45 }, { 0.88, 0.88, 0.18, -45 } },
+}
+
+function Utils.Glyph(kind, size, themeKey, thickness)
+	size = size or 12
+	thickness = thickness or math.max(2, math.floor(size / 6 + 0.5))
+
+	local holder = Instance.new("Frame")
+	holder.Name = "Glyph"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(size, size)
+	holder:SetAttribute("GlyphKind", kind)
+
+	local Theme = GetTheme()
+
+	if kind == "dot" then
+		local dot = Instance.new("Frame")
+		dot.AnchorPoint = Vector2.new(0.5, 0.5)
+		dot.Position = UDim2.fromScale(0.5, 0.5)
+		dot.Size = UDim2.fromScale(0.45, 0.45)
+		dot.BorderSizePixel = 0
+		dot.Parent = holder
+		Utils.Corner(dot, UDim.new(1, 0))
+		if Theme then Theme.Bind(dot, { BackgroundColor3 = themeKey or "TextDark" }) end
+		return holder
+	end
+
+	for _, line in ipairs(GLYPHS[kind] or GLYPHS.x) do
+		local frame = Instance.new("Frame")
+		frame.Name = "Line"
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = UDim2.fromOffset(line[1] * size, line[2] * size)
+		frame.Size = UDim2.fromOffset(line[3] * size + thickness * 0.5, thickness)
+		frame.Rotation = line[4]
+		frame.BorderSizePixel = 0
+		frame.Parent = holder
+		Utils.Corner(frame, UDim.new(1, 0))
+		if Theme then
+			Theme.Bind(frame, { BackgroundColor3 = themeKey or "TextDark" })
+		end
+	end
+
+	return holder
+end
+
+-- Cambia il colore di un glifo (con animazione se tween = true)
+function Utils.SetGlyphColor(holder, color, tween)
+	for _, child in ipairs(holder:GetChildren()) do
+		if child:IsA("Frame") then
+			if tween then
+				Utils.Tween(child, { BackgroundColor3 = color }, Utils.FastTween)
+			else
+				child.BackgroundColor3 = color
+			end
+		end
+	end
+end
+
+----------------------------------------------------
 -- DRAG (PC + MOBILE)
 -- Restituisce uno stato { Dragging, Moved } utile per distinguere click e trascinamento
 ----------------------------------------------------
@@ -282,25 +353,26 @@ function Utils.Ripple(button, color)
 	button.InputBegan:Connect(function(input)
 		if not IsPointer(input) then return end
 
+		-- Onda che si allarga solo in orizzontale e resta alta quanto il pulsante:
+		-- così non può far crescere gli elementi con AutomaticSize
 		local ripple = Instance.new("Frame")
+		ripple.Name = "Ripple"
 		ripple.AnchorPoint = Vector2.new(0.5, 0.5)
-		ripple.Position = UDim2.fromOffset(
-			input.Position.X - button.AbsolutePosition.X,
-			input.Position.Y - button.AbsolutePosition.Y
-		)
-		ripple.Size = UDim2.fromOffset(0, 0)
-		ripple.BackgroundTransparency = 0.8
+		ripple.Position = UDim2.new(0, input.Position.X - button.AbsolutePosition.X, 0.5, 0)
+		ripple.Size = UDim2.new(0, 0, 1, 0)
+		ripple.BackgroundTransparency = 0.82
 		ripple.BackgroundColor3 = color or Color3.new(1, 1, 1)
 		ripple.BorderSizePixel = 0
+		ripple.ZIndex = button.ZIndex
 		ripple.Parent = button
 
-		Utils.Corner(ripple, UDim.new(1, 0))
+		Utils.Corner(ripple, UDim.new(0, 8))
 
-		local size = math.max(button.AbsoluteSize.X, button.AbsoluteSize.Y) * 2.2
+		local width = button.AbsoluteSize.X * 2
 		local tween = Utils.Tween(
 			ripple,
-			{ Size = UDim2.fromOffset(size, size), BackgroundTransparency = 1 },
-			TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			{ Size = UDim2.new(0, width, 1, 0), BackgroundTransparency = 1 },
+			TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		)
 		tween.Completed:Connect(function()
 			ripple:Destroy()
