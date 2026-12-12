@@ -231,35 +231,43 @@ function Window.new(config)
 	})
 	Utils.List(controls, 8, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
 
-	local function ControlButton(text, order, hoverKey, hoverTextKey)
+	-- Mette un glifo disegnato al centro di un pulsante
+	local function SetButtonGlyph(button, kind)
+		local old = button:FindFirstChild("Glyph")
+		if old then old:Destroy() end
+		local glyph = Utils.Glyph(kind, 11, "TextDark")
+		glyph.AnchorPoint = Vector2.new(0.5, 0.5)
+		glyph.Position = UDim2.fromScale(0.5, 0.5)
+		glyph.Parent = button
+		return glyph
+	end
+	self.SetButtonGlyph = SetButtonGlyph
+
+	local function ControlButton(kind, order, hoverKey, hoverTextKey)
 		local button = Create("TextButton", {
 			Size = UDim2.fromOffset(30, 30),
 			AutoButtonColor = false,
-			Text = text,
-			Font = Theme.BoldFont,
-			TextSize = 14,
+			Text = "",
 			LayoutOrder = order,
 			Parent = controls,
-			Theme = { BackgroundColor3 = "Element", TextColor3 = "TextDark" },
+			Theme = { BackgroundColor3 = "Element" },
 		})
 		Utils.Corner(button, UDim.new(0, 8))
+		SetButtonGlyph(button, kind)
+
 		button.MouseEnter:Connect(function()
-			Utils.Tween(button, {
-				BackgroundColor3 = Theme.Colors[hoverKey],
-				TextColor3 = Theme.Colors[hoverTextKey],
-			}, Utils.FastTween)
+			Utils.Tween(button, { BackgroundColor3 = Theme.Colors[hoverKey] }, Utils.FastTween)
+			Utils.SetGlyphColor(button:FindFirstChild("Glyph"), Theme.Colors[hoverTextKey], true)
 		end)
 		button.MouseLeave:Connect(function()
-			Utils.Tween(button, {
-				BackgroundColor3 = Theme.Colors.Element,
-				TextColor3 = Theme.Colors.TextDark,
-			}, Utils.FastTween)
+			Utils.Tween(button, { BackgroundColor3 = Theme.Colors.Element }, Utils.FastTween)
+			Utils.SetGlyphColor(button:FindFirstChild("Glyph"), Theme.Colors.TextDark, true)
 		end)
 		return button
 	end
 
-	self.MinimizeButton = ControlButton("–", 1, "ElementHover", "Text")
-	self.CloseButton = ControlButton("✕", 2, "Error", "AccentText")
+	self.MinimizeButton = ControlButton("minus", 1, "ElementHover", "Text")
+	self.CloseButton = ControlButton("x", 2, "Error", "AccentText")
 
 	self.MinimizeButton.Activated:Connect(function()
 		self:Minimize()
@@ -473,17 +481,16 @@ function Window.new(config)
 	local handle = Create("TextButton", {
 		Name = "ResizeHandle",
 		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -2, 1, -2),
-		Size = UDim2.fromOffset(18, 18),
+		Position = UDim2.new(1, -4, 1, -4),
+		Size = UDim2.fromOffset(16, 16),
 		BackgroundTransparency = 1,
 		AutoButtonColor = false,
-		Text = "◢",
-		Font = Theme.Font,
-		TextSize = 12,
+		Text = "",
 		Visible = config.Resizable ~= false,
 		Parent = main,
-		Theme = { TextColor3 = "Placeholder" },
 	})
+	local grip = Utils.Glyph("grip", 16, "Placeholder", 2)
+	grip.Parent = handle
 	self.ResizeHandle = handle
 
 	local resizing, resizeStart, sizeStart, posStart = false, nil, nil, nil
@@ -740,7 +747,7 @@ function Window:Minimize(state)
 		end)
 	end
 
-	self.MinimizeButton.Text = state and "+" or "–"
+	self.SetButtonGlyph(self.MinimizeButton, state and "plus" or "minus")
 end
 
 ----------------------------------------------------
