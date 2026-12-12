@@ -12,11 +12,11 @@ local Create = Utils.Create
 local Notifications = {}
 
 local TYPES = {
-	Info = { Color = "Info", Icon = "i" },
-	Success = { Color = "Success", Icon = "✓" },
-	Warning = { Color = "Warning", Icon = "!" },
-	Error = { Color = "Error", Icon = "✕" },
-	Accent = { Color = "Accent", Icon = "•" },
+	Info = { Color = "Info", Text = "i" },
+	Success = { Color = "Success", Glyph = "check" },
+	Warning = { Color = "Warning", Text = "!" },
+	Error = { Color = "Error", Glyph = "x" },
+	Accent = { Color = "Accent", Glyph = "dot" },
 }
 
 local counter = 0
@@ -87,15 +87,23 @@ function Notifications.Notify(parent, title, text, duration, kind)
 	})
 	Utils.Corner(iconCircle, UDim.new(1, 0))
 
-	Create("TextLabel", {
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		Font = Theme.BoldFont,
-		TextSize = 13,
-		Text = info.Icon,
-		Parent = iconCircle,
-		Theme = { TextColor3 = info.Color },
-	})
+	if info.Glyph then
+		-- Simbolo disegnato con linee (sempre visibile, qualsiasi font)
+		local glyph = Utils.Glyph(info.Glyph, 12, info.Color)
+		glyph.AnchorPoint = Vector2.new(0.5, 0.5)
+		glyph.Position = UDim2.fromScale(0.5, 0.5)
+		glyph.Parent = iconCircle
+	else
+		Create("TextLabel", {
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 1),
+			Font = Theme.BoldFont,
+			TextSize = 14,
+			Text = info.Text,
+			Parent = iconCircle,
+			Theme = { TextColor3 = info.Color },
+		})
+	end
 
 	local content = Create("Frame", {
 		Name = "Content",
