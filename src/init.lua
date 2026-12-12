@@ -14,6 +14,7 @@ return function(Modules)
 	Library.Version = "3.0.0"
 	Library.Theme = Theme
 	Library.Elements = Modules.Elements
+	Library.Icons = Modules.Icons
 
 	-- Crea la finestra principale
 	function Library:CreateWindow(config)
