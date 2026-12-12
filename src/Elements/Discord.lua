@@ -57,12 +57,17 @@ return function(tab, ...)
 			ScaleType = Enum.ScaleType.Fit,
 		})
 	else
-		icon = Create("TextLabel", {
-			Font = Theme.BoldFont,
-			TextSize = 20,
-			Text = "💬",
-			TextColor3 = Color3.new(1, 1, 1),
+		-- Icona "messaggio" bianca su sfondo Discord
+		icon = Create("Frame", {})
+		local glyph = Create("ImageLabel", {
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.6, 0.6),
+			ImageColor3 = Color3.new(1, 1, 1),
+			Parent = icon,
 		})
+		Modules.Icons.Apply(glyph, "message-circle")
 	end
 	icon.AnchorPoint = Vector2.new(0, 0.5)
 	icon.Position = UDim2.new(0, 14, 0.5, 0)
