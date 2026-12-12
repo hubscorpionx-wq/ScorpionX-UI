@@ -348,21 +348,31 @@ end
 -- RIPPLE
 ----------------------------------------------------
 function Utils.Ripple(button, color)
-	-- L'effetto viene creato UNA sola volta e poi si animano solo trasparenza e
-	-- gradiente: al clic non si aggiunge nulla e nessuna dimensione cambia,
-	-- quindi il pulsante non può allungarsi in nessun modo.
-	local flash = Instance.new("Frame")
-	flash.Name = "Ripple"
-	flash.Size = UDim2.fromScale(1, 1)
-	flash.BackgroundColor3 = color or Color3.new(1, 1, 1)
-	flash.BackgroundTransparency = 1
-	flash.BorderSizePixel = 0
-	flash.Active = false
-	flash.ZIndex = button.ZIndex
-	flash.Parent = button
+	-- IMPORTANTE: nessun Frame figlio con dimensione in scala. Dentro gli elementi
+	-- con AutomaticSize un figlio "alto 100%" viene misurato sulla pagina intera
+	-- e il pulsante diventa enorme. L'effetto usa quindi il pulsante stesso.
+	local target = button
+	if button.BackgroundTransparency < 1 then
+		-- Pulsante con sfondo visibile e dimensione fissa (es. Discord):
+		-- qui uno strato sopra è sicuro, ma con misure in pixel
+		target = Instance.new("Frame")
+		target.Name = "Ripple"
+		target.BorderSizePixel = 0
+		target.Size = UDim2.fromOffset(button.AbsoluteSize.X, button.AbsoluteSize.Y)
+		target.ZIndex = button.ZIndex
+		target.Parent = button
+		button:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			target.Size = UDim2.fromOffset(button.AbsoluteSize.X, button.AbsoluteSize.Y)
+		end)
+	end
+
+	target.BackgroundColor3 = color or Color3.new(1, 1, 1)
+	target.BackgroundTransparency = 1
 
 	local buttonCorner = button:FindFirstChildOfClass("UICorner")
-	Utils.Corner(flash, buttonCorner and buttonCorner.CornerRadius or UDim.new(0, 8))
+	if target ~= button or not buttonCorner then
+		Utils.Corner(target, buttonCorner and buttonCorner.CornerRadius or UDim.new(0, 8))
+	end
 
 	-- Fascia di luce morbida che scorre da sinistra a destra
 	local gradient = Instance.new("UIGradient")
@@ -374,21 +384,20 @@ function Utils.Ripple(button, color)
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	gradient.Offset = Vector2.new(-1, 0)
-	gradient.Parent = flash
+	gradient.Parent = target
 
 	local info = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 	button.InputBegan:Connect(function(input)
 		if not IsPointer(input) then return end
 
-		-- La fascia parte dal punto cliccato
 		local width = math.max(button.AbsoluteSize.X, 1)
 		local start = (input.Position.X - button.AbsolutePosition.X) / width - 0.5
 		gradient.Offset = Vector2.new(math.clamp(start, -1, 1), 0)
-		flash.BackgroundTransparency = 0.8
+		target.BackgroundTransparency = 0.85
 
 		Utils.Tween(gradient, { Offset = Vector2.new(1, 0) }, info)
-		Utils.Tween(flash, { BackgroundTransparency = 1 }, info)
+		Utils.Tween(target, { BackgroundTransparency = 1 }, info)
 	end)
 end
 
