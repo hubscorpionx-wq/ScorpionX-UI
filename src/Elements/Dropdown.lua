@@ -61,18 +61,11 @@ return function(tab, ...)
 		Theme = { TextColor3 = "TextDark" },
 	})
 
-	local arrow = Text({
-		Name = "Arrow",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = RightPosition(HEIGHT),
-		Size = UDim2.fromOffset(16, 16),
-		Font = Theme.BoldFont,
-		TextSize = 14,
-		Text = "▾",
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Parent = header,
-		Theme = { TextColor3 = "TextDark" },
-	})
+	local arrow = Utils.Glyph("chevron-down", 12, "TextDark")
+	arrow.Name = "Arrow"
+	arrow.AnchorPoint = Vector2.new(1, 0.5)
+	arrow.Position = RightPosition(HEIGHT)
+	arrow.Parent = header
 
 	local body = Create("Frame", {
 		Name = "Body",
@@ -244,19 +237,12 @@ return function(tab, ...)
 				Theme = false,
 			})
 
-			Text({
-				Name = "Tick",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -10, 0.5, 0),
-				Size = UDim2.fromOffset(14, 14),
-				Font = Theme.BoldFont,
-				TextSize = 13,
-				Text = "✓",
-				TextXAlignment = Enum.TextXAlignment.Center,
-				Visible = false,
-				Parent = button,
-				Theme = { TextColor3 = "Accent" },
-			})
+			local tick = Utils.Glyph("check", 12, "Accent")
+			tick.Name = "Tick"
+			tick.AnchorPoint = Vector2.new(1, 0.5)
+			tick.Position = UDim2.new(1, -10, 0.5, 0)
+			tick.Visible = false
+			tick.Parent = button
 
 			button.MouseEnter:Connect(function()
 				if not selections[name] then

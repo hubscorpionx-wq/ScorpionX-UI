@@ -25,17 +25,10 @@ return function(tab, ...)
 	Hoverable(frame, click)
 	Utils.Ripple(click)
 
-	local arrow = Text({
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = RightPosition(HEIGHT),
-		Size = UDim2.fromOffset(20, 20),
-		Font = Theme.BoldFont,
-		TextSize = 18,
-		Text = "›",
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Parent = header,
-		Theme = { TextColor3 = "TextDark" },
-	})
+	local arrow = Utils.Glyph("chevron-right", 12, "TextDark")
+	arrow.AnchorPoint = Vector2.new(1, 0.5)
+	arrow.Position = RightPosition(HEIGHT)
+	arrow.Parent = header
 
 	local object = { Type = "Button" }
 
