@@ -348,35 +348,47 @@ end
 -- RIPPLE
 ----------------------------------------------------
 function Utils.Ripple(button, color)
-	button.ClipsDescendants = true
+	-- L'effetto viene creato UNA sola volta e poi si animano solo trasparenza e
+	-- gradiente: al clic non si aggiunge nulla e nessuna dimensione cambia,
+	-- quindi il pulsante non può allungarsi in nessun modo.
+	local flash = Instance.new("Frame")
+	flash.Name = "Ripple"
+	flash.Size = UDim2.fromScale(1, 1)
+	flash.BackgroundColor3 = color or Color3.new(1, 1, 1)
+	flash.BackgroundTransparency = 1
+	flash.BorderSizePixel = 0
+	flash.Active = false
+	flash.ZIndex = button.ZIndex
+	flash.Parent = button
+
+	local buttonCorner = button:FindFirstChildOfClass("UICorner")
+	Utils.Corner(flash, buttonCorner and buttonCorner.CornerRadius or UDim.new(0, 8))
+
+	-- Fascia di luce morbida che scorre da sinistra a destra
+	local gradient = Instance.new("UIGradient")
+	gradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.35, 0.6),
+		NumberSequenceKeypoint.new(0.5, 0),
+		NumberSequenceKeypoint.new(0.65, 0.6),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	gradient.Offset = Vector2.new(-1, 0)
+	gradient.Parent = flash
+
+	local info = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 	button.InputBegan:Connect(function(input)
 		if not IsPointer(input) then return end
 
-		-- Onda che si allarga solo in orizzontale e resta alta quanto il pulsante:
-		-- così non può far crescere gli elementi con AutomaticSize
-		local ripple = Instance.new("Frame")
-		ripple.Name = "Ripple"
-		ripple.AnchorPoint = Vector2.new(0.5, 0.5)
-		ripple.Position = UDim2.new(0, input.Position.X - button.AbsolutePosition.X, 0.5, 0)
-		ripple.Size = UDim2.new(0, 0, 1, 0)
-		ripple.BackgroundTransparency = 0.82
-		ripple.BackgroundColor3 = color or Color3.new(1, 1, 1)
-		ripple.BorderSizePixel = 0
-		ripple.ZIndex = button.ZIndex
-		ripple.Parent = button
+		-- La fascia parte dal punto cliccato
+		local width = math.max(button.AbsoluteSize.X, 1)
+		local start = (input.Position.X - button.AbsolutePosition.X) / width - 0.5
+		gradient.Offset = Vector2.new(math.clamp(start, -1, 1), 0)
+		flash.BackgroundTransparency = 0.8
 
-		Utils.Corner(ripple, UDim.new(0, 8))
-
-		local width = button.AbsoluteSize.X * 2
-		local tween = Utils.Tween(
-			ripple,
-			{ Size = UDim2.new(0, width, 1, 0), BackgroundTransparency = 1 },
-			TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		)
-		tween.Completed:Connect(function()
-			ripple:Destroy()
-		end)
+		Utils.Tween(gradient, { Offset = Vector2.new(1, 0) }, info)
+		Utils.Tween(flash, { BackgroundTransparency = 1 }, info)
 	end)
 end
 
