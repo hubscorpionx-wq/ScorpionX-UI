@@ -4,7 +4,7 @@
 --
 -- Struttura:
 --   src/Core        -> Theme, Utils
---   src/Components  -> Icon, Notifications, Watermark
+--   src/Components  -> Icons (logo + icone tab), Icon, Notifications, Watermark
 --   src/Elements    -> Base + un file per ogni elemento
 --   src/Window      -> Tab, Window + Intro, Dialog, Config, Settings
 --   src/init.lua    -> Library
@@ -66,6 +66,7 @@ Modules.Theme = Get("Core/Theme")
 Modules.Utils = Get("Core/Utils")
 
 -- 2. Componenti
+Modules.Icons = Get("Components/Icons")
 Modules.Icon = Get("Components/Icon")
 local components = GetMany("Components", { "Notifications", "Watermark" })
 Modules.Notifications = components.Notifications
